@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Corvin Web · CRM</title><link rel="stylesheet" href="/style.css"><script defer src="/crm.js"></script></head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<div class="crm-shell">
+<aside class="sidebar">
+  <div class="brand"><strong aria-hidden="true">C</strong><span>CORVIN<span class="brand-accent">WEB</span><small>Outreach CRM</small></span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Workspace">
+    <button data-view="overview"  aria-pressed="true"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-text">Overview</span></button>
+    <div class="lead-nav">
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="lead-submenu"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Leads</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+      <div id="lead-submenu" class="nav-submenu" hidden>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="barber-submenu"><span class="nav-text">Barbers</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+        <div id="barber-submenu" class="nav-submenu" hidden>
+          <button type="button" data-view="houston-barbers"><span class="nav-text">Houston Barbers</span></button>
+          <button type="button" data-view="lahore-barbers"><span class="nav-text">Lahore Barbers</span></button>
+        </div>
+      </div>
+    </div>
+    <button data-view="drafts" ><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-text">Draft review</span></button>
+    <button data-view="followups" ><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-text">Sent Message</span></button>
+    <button data-view="inbox" ><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-text">Inbox activity</span></button>
+    <button data-view="activity" ><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-text">Activity log</span></button>
+    <button data-view="settings" ><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-text">Connections</span></button>
+  </nav>
+  <div class="market"><span>Agency website</span><a href="https://www.corvinweb.com/" target="_blank" rel="noopener noreferrer">corvinweb.com</a></div>
+</aside>
+<main id="workspace">
+  <div class="topline"><span class="breadcrumb">Workspace <span aria-hidden="true">/</span> <b id="crumb">Overview</b></span><div class="account"><span class="profile" aria-hidden="true">S</span><span>Sajjad</span></div></div>
+  <header><div><div id="subtitle" class="campaign"><i aria-hidden="true"></i> Houston barbershop outreach</div><h1 id="heading">Outreach overview</h1></div><button id="new-lead" disabled>＋ Add lead</button></header>
+  <section class="metrics" id="metrics" aria-label="Outreach metrics"></section><div id="notice" role="status" hidden></div>
+  <section id="panel" class="panel" aria-label="Workspace content" aria-busy="true"><div class="empty">Loading your workspace…</div></section>
+</main>
+</div>
+<dialog id="detail"><div id="detail-body"></div><form method="dialog"><button class="plain">Close</button></form></dialog>
+<dialog id="create-lead"><h2>Add a lead</h2><form id="lead-form"><label>Business name<input name="name" required></label><label>Address<input name="address"></label><label>Website<input name="website" type="url" placeholder="https://"></label><label>Decision maker<input name="contact"></label><label>Business email<input name="email" type="email"></label><p id="form-error" role="status"></p><div class="actions"><button type="submit">Save lead</button><button type="button" class="plain" id="cancel-lead">Cancel</button></div></form></dialog>
+</body></html>

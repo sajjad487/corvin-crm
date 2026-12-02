@@ -13,3 +13,23 @@ dialog{color:inherit;width:min(720px,calc(100% - 24px));max-height:88dvh;padding
 .draft-action button{white-space:nowrap;font-size:.85rem;padding:7px 10px}
 
 #metrics[hidden]{display:none}
+.lahore-counts{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.lahore-counts button{font-size:.84rem;padding:.35rem .65rem}
+.lahore-counts button[aria-pressed=true]{border-color:currentColor}
+.lahore-status{background:#1d2739;color:#d4e0f6}
+.lahore-status[data-tone=amber]{background:#352a19;color:#ffe0a2}
+.lahore-status[data-tone=blue]{background:#172d4a;color:#c1ddff}
+.lahore-status[data-tone=green]{background:#14362a;color:#b6edcc}
+.lahore-status[data-tone=rose]{background:#39242e;color:#ffc6d4}
+.lahore-status[data-tone=violet]{background:#2c2445;color:#e3cfff}
+.lahore-status[data-tone=orange]{background:#3a261c;color:#ffd2ad}
+.lahore-status[data-tone=cyan]{background:#16353c;color:#b9edf3}
+.lahore-scroll table{min-width:1160px}
+.lahore-scroll td{vertical-align:middle}
+.lahore-scroll td button+button,.lahore-scroll input+button{margin:.25rem 0 0 .35rem}
+.lahore-note{max-width:180px;max-height:3em;overflow:hidden;overflow-wrap:anywhere}
+.lahore-message,.lahore-editor [role=status]{color:#ffcdc8}
+.lahore-message:not(:empty){padding:0 18px}
+.lahore-message:empty,.lahore-editor [role=status]:empty{display:none}
+.lahore-editor label{display:grid;gap:6px;margin-top:12px}
+.lahore-editor textarea{resize:vertical}

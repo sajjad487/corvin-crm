@@ -76,7 +76,7 @@ def state():
         return jsonify(error="The CRM database is unavailable."), 503
 
 
-@app.post("/api/<any(lead,new,sheets,inbox):action>")
+@app.post("/api/<any(lead,new,sheets,inbox,lahore):action>")
 def action(action):
     try:
         unavailable = ensure_database()
