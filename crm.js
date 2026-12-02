@@ -135,6 +135,39 @@ function localDateInput(value) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
+const lahoreEmailIdeas = new Map([
+  ['Trimmers Salon', 'I had a quick idea for helping new clients go from browsing your services to booking a trim in fewer taps.'],
+  ['Hair Sense Lahore', 'I had an idea for a simple service guide that helps new clients choose the right hair appointment before they get in touch.'],
+  ['The Barber & Co', 'I had an idea for a mobile-friendly lookbook that lets people choose a cut and book from the same page.'],
+  ['Be Unique Men Salon', 'I had a quick idea for a gallery that helps clients pick a look they can show their stylist when they arrive.'],
+  ['HAZA Salon', 'I had an idea for a mobile page that puts your services, location and booking contact in one easy place.'],
+  ['R.B Makeover Man’s Salon', 'I had an idea for a before-and-after gallery that helps new clients picture their own makeover and ask about an appointment.'],
+  ['Modish Hair Salon', 'I had an idea for showing a few signature styles online with a simple way to ask for an appointment.'],
+  ['Salon X', 'I had a quick idea for a clean, photo-led page that takes people from seeing a style they like to getting in touch.'],
+  ['N-Gents', 'I had an idea for giving cuts and beard services a clear spot online so clients can decide what to book before they call.'],
+  ['Blazon Men’s Salon', 'I had an idea for a short grooming menu that clients could browse on their phones and share with friends.'],
+  ['Master Cuts', 'I had a quick idea for showing a few haircut examples and making it easy to ask for that cut when booking.'],
+  ['Nexus Men’s Lounge', 'I had an idea for a first-visit page that helps new clients choose a grooming service, get directions and book.'],
+  ['Razors Edge Hair Saloon', 'I had an idea for a small gallery of cuts and finishes that helps people show you the look they want.'],
+  ['Leaf Hair Salon', 'I had an idea for organising your services by what clients are looking for, with an easy way to get in touch from each one.'],
+  ['Saif Premium Salon', 'I had an idea for a polished service page that helps people see what’s included before they get in touch.'],
+  ['UpperCut Saloon', 'I had a quick idea for a page that helps clients pick a cut, grab directions and ask about availability.'],
+  ['Sikandar Hair Salon', 'I had an idea for a simple page people can send to a friend with your services, hours and contact details together.'],
+  ['Mr Cut Hair Saloon', 'I had an idea for a mobile booking page that gives returning clients a quick way to ask for their usual cut.'],
+  ['The Guys Place', 'I had an idea for a short first-visit guide that shows new clients what they can book and how to find you.'],
+  ['Just A Trim', 'I had an idea for making a quick trim just as quick to book, with one clear button on mobile.']
+]);
+
+function lahoreEmailDraft(name) {
+  const idea = lahoreEmailIdeas.get(name) ||
+    'I had a quick idea for making it easier for clients to see your services and ask about an appointment.';
+  return {
+    subject: 'A quick website idea for ' + name,
+    body: 'Assalam-o-alaikum ' + name + ' team,\n\nI’m Sajjad from Corvin Web. ' + idea +
+      '\n\nIf you’re curious, I’d be happy to send a quick sketch.\n\nBest,\nSajjad'
+  };
+}
+
 function showLahoreEditor(lead, mode) {
   if (!lahoreEditor) {
     lahoreEditor = element('dialog', undefined, 'lahore-editor');
@@ -146,12 +179,24 @@ function showLahoreEditor(lead, mode) {
   const actions = element('div', undefined, 'actions');
   const message = element('p', '', 'muted');
   message.setAttribute('role', 'status');
-  actions.append(button(mode === 'history' ? 'Close' : 'Cancel', () => lahoreEditor.close(), 'plain'));
+  actions.append(button(['history', 'email'].includes(mode) ? 'Close' : 'Cancel', () => lahoreEditor.close(), 'plain'));
   lahoreEditor.replaceChildren(title);
   lahoreEditor.oncancel = event => {
     if (actions.inert) event.preventDefault();
   };
-  if (mode === 'history') {
+  if (mode === 'email') {
+    const {subject, body} = lahoreEmailDraft(lead.name);
+    lahoreEditor.append(element('h3', 'Email draft'), element('p', 'Subject: ' + subject),
+      element('div', body, 'draft'));
+    actions.prepend(button('Copy email', async () => {
+      try {
+        await navigator.clipboard.writeText('Subject: ' + subject + '\n\n' + body);
+        message.textContent = 'Email copied.';
+      } catch {
+        message.textContent = 'Select the subject and message to copy them.';
+      }
+    }));
+  } else if (mode === 'history') {
     lahoreEditor.append(element('h3', 'Contact history'));
     if (!lead.history.length) lahoreEditor.append(element('p', 'No contacts logged.', 'muted'));
     for (const entry of lead.history) {
@@ -229,7 +274,7 @@ function renderLahore() {
   wrap.setAttribute('aria-label', 'Lahore leads table');
   const table = element('table');
   const head = table.createTHead().insertRow();
-  for (const label of ['Shop name', 'Website', 'Phone number', 'Status', 'Call Notes', 'Last Contacted', 'Next Follow-up', 'Contact history']) {
+  for (const label of ['Shop name', 'Personalized email', 'Website', 'Phone number', 'Status', 'Call Notes', 'Last Contacted', 'Next Follow-up', 'Contact history']) {
     const th = element('th', label);
     th.scope = 'col';
     head.append(th);
@@ -247,6 +292,9 @@ function renderLahore() {
       if (!matches && !(digits && String(lead.phone ?? '').replace(/\D/g, '').includes(digits))) continue;
       const row = body.insertRow();
       row.insertCell().textContent = lead.name;
+      const email = button('View draft', () => showLahoreEditor(lead, 'email'), 'plain');
+      email.setAttribute('aria-label', 'View email draft for ' + lead.name);
+      row.insertCell().append(email);
       row.insertCell().append(sourceLink(lead.website, 'Open website') || 'No website verified');
       const phone = String(lead.phone ?? '').trim();
       const number = phone.replace(/[^+\d]/g, '');
@@ -275,7 +323,7 @@ function renderLahore() {
     }
     if (!body.rows.length) {
       const cell = body.insertRow().insertCell();
-      cell.colSpan = 8;
+      cell.colSpan = head.cells.length;
       cell.textContent = 'No leads match your search and status filter.';
     }
   };
