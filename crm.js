@@ -158,12 +158,15 @@ const lahoreEmailIdeas = new Map([
   ['Just A Trim', 'Jise bas trim karwani ho, woh website se ek message bhej kar appointment le sake.']
 ]);
 
-function lahoreEmailDraft(name) {
+function lahoreEmailDraft({name, website}) {
+  const opening = sourceLink(website, '')
+    ? 'Mei ney apki website visit ki or us mei kuch problems hain.'
+    : 'Aap ke salon ki website ke liye ek idea hai.';
   const idea = lahoreEmailIdeas.get(name) ||
     'Website par aap ki services aur booking ka number ek jagah ho, taake log asaani se aap se baat kar sakein.';
   return {
     subject: name + ' ki website ke liye ek idea',
-    body: 'Assalam-o-alaikum ' + name + ' ki team,\n\nMain Corvin Web se Ali Hamza hoon. Aap ke salon ki website ke liye ek idea hai. ' + idea +
+    body: 'Assalam-o-alaikum ' + name + ' ki team,\n\nMei Corvin Web sey Ali Hamza hu. Mei premium brands k liye modern websites banata hu. ' + opening + ' ' + idea +
       '\n\nAgar aap interested hain, main aap ke salon ki website ka free demo bhej sakta hoon, taake aap check kar sakein ke aap ki modern website kaisi lagegi.' +
       '\n\nShukriya,\nAli Hamza\nhttps://www.corvinweb.com/'
   };
@@ -186,7 +189,7 @@ function showLahoreEditor(lead, mode) {
     if (actions.inert) event.preventDefault();
   };
   if (mode === 'email') {
-    const {subject, body} = lahoreEmailDraft(lead.name);
+    const {subject, body} = lahoreEmailDraft(lead);
     lahoreEditor.append(element('h3', 'Email draft'), element('p', 'Mauzoo: ' + subject),
       element('div', body, 'draft'));
     actions.prepend(button('Copy email', async () => {
