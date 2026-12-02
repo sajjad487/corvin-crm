@@ -136,7 +136,7 @@ function localDateInput(value) {
 }
 
 const lahoreEmailIdeas = new Map([
-  ['Trimmers Salon', 'Website par aap ke haircuts aur number ek jagah hon, taake log asaani se waqt le sakein.'],
+  ['Trimmers Salon', 'Website par aap ke haircuts aur number ek jagah hon, taake log asaani se appointment le sakein.'],
   ['Hair Sense Lahore', 'Website par baalon ke treatments ki chhoti si list ho, taake log aane se pehle apni pasand bata sakein.'],
   ['The Barber & Co', 'Log website par pasand ka haircut dekh kar wahin se booking ke liye message kar sakein.'],
   ['Be Unique Men Salon', 'Website par aap ke kaam ki tasveerein hon, taake koi haircut pasand aaye to customer aap ko dikha sake.'],
@@ -151,11 +151,11 @@ const lahoreEmailIdeas = new Map([
   ['Razors Edge Hair Saloon', 'Log website se pasand ke haircut ki tasveer aap ko bhej sakein, taake samjhana asaan ho.'],
   ['Leaf Hair Salon', 'Website par baal katwane aur baalon ki dekh bhaal ki services alag hon, taake cheezein asaani se mil jaayein.'],
   ['Saif Premium Salon', 'Website par har service ke neeche bas itna likha ho ke us mein kya kya milta hai.'],
-  ['UpperCut Saloon', 'Website par aap ki location aur number ho, taake log raasta dekh kar pehle se waqt le sakein.'],
+  ['UpperCut Saloon', 'Website par aap ki location aur number ho, taake log raasta dekh kar pehle se appointment le sakein.'],
   ['Sikandar Hair Salon', 'Website par aap ke khulne ka time aur number ho, taake log kisi dost ko bhi asaani se bhej sakein.'],
-  ['Mr Cut Hair Saloon', 'Aap ke regular customers website se apne roz ke haircut ke liye dobara waqt le sakein.'],
+  ['Mr Cut Hair Saloon', 'Aap ke regular customers website se apne roz ke haircut ke liye dobara appointment le sakein.'],
   ['The Guys Place', 'Website par pehli baar aane walon ko pata chal jaaye ke aap ke haan kya karwa sakte hain aur dukaan kahan hai.'],
-  ['Just A Trim', 'Jise bas trim karwani ho, woh website se ek message bhej kar waqt le sake.']
+  ['Just A Trim', 'Jise bas trim karwani ho, woh website se ek message bhej kar appointment le sake.']
 ]);
 
 function lahoreEmailDraft(name) {
@@ -164,7 +164,7 @@ function lahoreEmailDraft(name) {
   return {
     subject: name + ' ki website ke liye ek idea',
     body: 'Assalam-o-alaikum ' + name + ' ki team,\n\nMain Corvin Web se Ali Hamza hoon. Aap ke salon ki website ke liye ek idea hai. ' + idea +
-      '\n\nAgar aap dekhna chahein, main aap ke salon ki website ka free demo bhej sakta hoon, taake aap dekh sakein ke aap ki website kaisi lagegi.' +
+      '\n\nAgar aap interested hain, main aap ke salon ki website ka free demo bhej sakta hoon, taake aap check kar sakein ke aap ki modern website kaisi lagegi.' +
       '\n\nShukriya,\nAli Hamza\nhttps://www.corvinweb.com/'
   };
 }
