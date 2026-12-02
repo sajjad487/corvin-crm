@@ -136,35 +136,36 @@ function localDateInput(value) {
 }
 
 const lahoreEmailIdeas = new Map([
-  ['Trimmers Salon', 'I had a quick idea for helping new clients go from browsing your services to booking a trim in fewer taps.'],
-  ['Hair Sense Lahore', 'I had an idea for a simple service guide that helps new clients choose the right hair appointment before they get in touch.'],
-  ['The Barber & Co', 'I had an idea for a mobile-friendly lookbook that lets people choose a cut and book from the same page.'],
-  ['Be Unique Men Salon', 'I had a quick idea for a gallery that helps clients pick a look they can show their stylist when they arrive.'],
-  ['HAZA Salon', 'I had an idea for a mobile page that puts your services, location and booking contact in one easy place.'],
-  ['R.B Makeover Man’s Salon', 'I had an idea for a before-and-after gallery that helps new clients picture their own makeover and ask about an appointment.'],
-  ['Modish Hair Salon', 'I had an idea for showing a few signature styles online with a simple way to ask for an appointment.'],
-  ['Salon X', 'I had a quick idea for a clean, photo-led page that takes people from seeing a style they like to getting in touch.'],
-  ['N-Gents', 'I had an idea for giving cuts and beard services a clear spot online so clients can decide what to book before they call.'],
-  ['Blazon Men’s Salon', 'I had an idea for a short grooming menu that clients could browse on their phones and share with friends.'],
-  ['Master Cuts', 'I had a quick idea for showing a few haircut examples and making it easy to ask for that cut when booking.'],
-  ['Nexus Men’s Lounge', 'I had an idea for a first-visit page that helps new clients choose a grooming service, get directions and book.'],
-  ['Razors Edge Hair Saloon', 'I had an idea for a small gallery of cuts and finishes that helps people show you the look they want.'],
-  ['Leaf Hair Salon', 'I had an idea for organising your services by what clients are looking for, with an easy way to get in touch from each one.'],
-  ['Saif Premium Salon', 'I had an idea for a polished service page that helps people see what’s included before they get in touch.'],
-  ['UpperCut Saloon', 'I had a quick idea for a page that helps clients pick a cut, grab directions and ask about availability.'],
-  ['Sikandar Hair Salon', 'I had an idea for a simple page people can send to a friend with your services, hours and contact details together.'],
-  ['Mr Cut Hair Saloon', 'I had an idea for a mobile booking page that gives returning clients a quick way to ask for their usual cut.'],
-  ['The Guys Place', 'I had an idea for a short first-visit guide that shows new clients what they can book and how to find you.'],
-  ['Just A Trim', 'I had an idea for making a quick trim just as quick to book, with one clear button on mobile.']
+  ['Trimmers Salon', 'Aap ki website ke liye ek chhota sa khayal hai. Log aap ki khidmaat dekh kar asaani se baal tarashwane ka waqt le sakein.'],
+  ['Hair Sense Lahore', 'Aap ki website par baalon ki dekh bhaal ke mukhtalif tareeqay samjhaye ja sakte hain, taake naye log asaani se apni zaroorat bata sakein.'],
+  ['The Barber & Co', 'Kaisa rahe agar log aap ki website par baalon ke mukhtalif andaaz dekh kar wahin se apna waqt tay kar sakein?'],
+  ['Be Unique Men Salon', 'Aap ki website par baalon ke chand andaazon ki tasveerein ho sakti hain, taake log apni pasand aap ko dikha sakein.'],
+  ['HAZA Salon', 'Aap ki website par khidmaat, pata aur rabtay ka number ek hi jagah hon to logon ko aap tak pohanchne mein asaani ho.'],
+  ['R.B Makeover Man’s Salon', 'Aap ki website par pehle aur baad ki tasveerein dekh kar log andaza laga sakein ke naya andaaz un par kaisa lagega.'],
+  ['Modish Hair Salon', 'Aap ke pasandeeda andaazon ki chand tasveerein website par hon to naye log unhein dekh kar waqt maang sakein.'],
+  ['Salon X', 'Aap ki website par kaam ki tasveerein numaya hon aur pasand aane par log wahin se aap se rabta kar sakein.'],
+  ['N-Gents', 'Aap ki website par baalon aur daarhi ki khidmaat alag nazar aayein to log rabtay se pehle apni pasand tay kar sakein.'],
+  ['Blazon Men’s Salon', 'Aap ki khidmaat ki ek mukhtasar fehrist website par ho to log apne phone par dekh kar doston ko bhi bhej sakein.'],
+  ['Master Cuts', 'Aap ki website par baalon ki tarash ki chand misaalein hon to log waqt lete hue apni pasand bata sakein.'],
+  ['Nexus Men’s Lounge', 'Aap ki website par pehli baar aane walon ke liye khidmaat, raasta aur waqt lene ka tareeqa ek jagah ho sakta hai.'],
+  ['Razors Edge Hair Saloon', 'Aap ki website par chand namoonay hon to log apni pasand ki tarash ki tasveer seedha aap ko bhej sakein.'],
+  ['Leaf Hair Salon', 'Aap ki website par khidmaat zaroorat ke hisaab se rakhi ja sakti hain, taake log apni pasand ki khidmat ke baare mein asaani se pooch sakein.'],
+  ['Saif Premium Salon', 'Aap ki website par har khidmat mein kya shamil hai, yeh chand alfaaz mein bataya ja sakta hai taake log pehle hi samajh sakein.'],
+  ['UpperCut Saloon', 'Aap ki website par log apni pasand ki tarash chun kar raasta dekh sakein aur khaali waqt ke baare mein pooch sakein.'],
+  ['Sikandar Hair Salon', 'Aap ki website ka ek safha ho jahan khidmaat, auqaat aur rabta ek saath hon, jise log apne doston ko bhej sakein.'],
+  ['Mr Cut Hair Saloon', 'Aap ki website se purane grahak apni mamool ki tarash ke liye dobara asaani se waqt le sakein.'],
+  ['The Guys Place', 'Aap ki website par naye logon ke liye chhoti si rehnumai ho sakti hai ke kaunsi khidmaat milti hain aur aap tak kaise pohanchna hai.'],
+  ['Just A Trim', 'Mera khayal hai ke jis tarah chhoti si tarash jaldi ho jati hai, usi tarah website se us ka waqt lena bhi asaan ho.']
 ]);
 
 function lahoreEmailDraft(name) {
   const idea = lahoreEmailIdeas.get(name) ||
-    'I had a quick idea for making it easier for clients to see your services and ask about an appointment.';
+    'Aap ki website ke liye ek khayal hai jis se log aap ki khidmaat dekh kar asaani se waqt le sakein.';
   return {
-    subject: 'A quick website idea for ' + name,
-    body: 'Assalam-o-alaikum ' + name + ' team,\n\nI’m Sajjad from Corvin Web. ' + idea +
-      '\n\nIf you’re curious, I’d be happy to send a quick sketch.\n\nBest,\nSajjad'
+    subject: name + ' ke liye ek chhota sa khayal',
+    body: 'Assalam-o-alaikum ' + name + ' walon,\n\nMain Corvin Web se Ali Hamza hoon. ' + idea +
+      '\n\nAgar aap dilchaspi rakhte hain, to main aap ko muft demo bhej sakta hoon taake aap dekh sakein ke yeh kaisi lagegi.' +
+      '\n\nShukriya,\nAli Hamza\nhttps://www.corvinweb.com/'
   };
 }
 
@@ -186,11 +187,11 @@ function showLahoreEditor(lead, mode) {
   };
   if (mode === 'email') {
     const {subject, body} = lahoreEmailDraft(lead.name);
-    lahoreEditor.append(element('h3', 'Email draft'), element('p', 'Subject: ' + subject),
+    lahoreEditor.append(element('h3', 'Email draft'), element('p', 'Mauzoo: ' + subject),
       element('div', body, 'draft'));
     actions.prepend(button('Copy email', async () => {
       try {
-        await navigator.clipboard.writeText('Subject: ' + subject + '\n\n' + body);
+        await navigator.clipboard.writeText('Mauzoo: ' + subject + '\n\n' + body);
         message.textContent = 'Email copied.';
       } catch {
         message.textContent = 'Select the subject and message to copy them.';
