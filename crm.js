@@ -110,6 +110,193 @@ function categories() {
     ['Replies',data.leads.filter(x => x.status === 'Replied').length]
   ];
 }
+const lahoreTones = ['slate','amber','blue','green','rose','violet','orange','cyan','blue','green','rose'];
+let lahoreEditor;
+
+function lahoreSelect(selected, statuses) {
+  const select = element('select', undefined, 'lahore-status');
+  for (const status of statuses) {
+    const option = element('option', status);
+    option.value = status;
+    select.append(option);
+  }
+  select.value = selected;
+  select.dataset.tone = lahoreTones[data.lahore_statuses.indexOf(selected)] || 'slate';
+  return select;
+}
+
+function lahoreDate(value) {
+  return value ? new Date(value).toLocaleString() : '—';
+}
+
+function localDateInput(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function showLahoreEditor(lead, mode) {
+  if (!lahoreEditor) {
+    lahoreEditor = element('dialog', undefined, 'lahore-editor');
+    lahoreEditor.setAttribute('aria-labelledby', 'lahore-dialog-title');
+    document.body.append(lahoreEditor);
+  }
+  const title = element('h2', lead.name);
+  title.id = 'lahore-dialog-title';
+  const actions = element('div', undefined, 'actions');
+  const message = element('p', '', 'muted');
+  message.setAttribute('role', 'status');
+  actions.append(button(mode === 'history' ? 'Close' : 'Cancel', () => lahoreEditor.close(), 'plain'));
+  lahoreEditor.replaceChildren(title);
+  lahoreEditor.oncancel = event => {
+    if (actions.inert) event.preventDefault();
+  };
+  if (mode === 'history') {
+    lahoreEditor.append(element('h3', 'Contact history'));
+    if (!lead.history.length) lahoreEditor.append(element('p', 'No contacts logged.', 'muted'));
+    for (const entry of lead.history) {
+      lahoreEditor.append(element('h3', entry.status), element('p', lahoreDate(entry.at), 'muted'));
+      if (entry.notes) lahoreEditor.append(element('div', entry.notes, 'draft'));
+    }
+  } else {
+    const isContact = mode === 'contact';
+    const statuses = data.lahore_statuses.slice(1);
+    const outcome = lahoreSelect(statuses.includes(lead.status) ? lead.status : statuses[0], statuses);
+    outcome.setAttribute('aria-label', 'Contact outcome');
+    outcome.onchange = () => { outcome.dataset.tone = lahoreTones[data.lahore_statuses.indexOf(outcome.value)]; };
+    const notes = element('textarea');
+    notes.setAttribute('aria-label', 'Call notes');
+    notes.placeholder = 'Responses, objections, requirements or pricing';
+    notes.maxLength = 2000;
+    notes.rows = 7;
+    notes.value = isContact ? '' : lead.notes;
+    if (isContact) {
+      const label = element('label', 'Contact outcome');
+      label.append(outcome);
+      lahoreEditor.append(label);
+    }
+    const label = element('label', 'Call notes');
+    label.append(notes);
+    lahoreEditor.append(label);
+    const attempt = isContact ? crypto.randomUUID() : null;
+    actions.prepend(button(isContact ? 'Log contact' : 'Save notes', async () => {
+      const payload = isContact
+        ? {field:'contact', attempt, status:outcome.value, notes:notes.value}
+        : {field:'notes', value:notes.value};
+      await saveLahore(lead, payload, actions, message, () => lahoreEditor.close());
+    }));
+  }
+  lahoreEditor.append(actions, message);
+  lahoreEditor.showModal();
+}
+
+async function saveLahore(lead, payload, controls, message, onSuccess) {
+  if (controls.inert) return;
+  controls.inert = true;
+  message.textContent = '';
+  try {
+    const response = await fetch('/api/lahore', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:lead.id, ...payload})
+    });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || 'Could not save this lead.');
+    onSuccess?.();
+    try {
+      if (await refresh()) notify(result.message);
+    } catch {
+      notify('Saved. Reload the page to see the latest values.', true);
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    controls.inert = false;
+  }
+}
+
+function renderLahore() {
+  const leads = data.lahore_barbers;
+  const toolbar = element('div', undefined, 'toolbar');
+  const search = element('input');
+  search.type = 'search';
+  search.placeholder = 'Search shops, phones or notes';
+  search.setAttribute('aria-label', 'Search Lahore leads');
+  search.value = query;
+  const counts = element('div', undefined, 'lahore-counts');
+  const wrap = element('div', undefined, 'scroll lahore-scroll');
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', 'Lahore leads table');
+  const table = element('table');
+  const head = table.createTHead().insertRow();
+  for (const label of ['Shop name', 'Website', 'Phone number', 'Status', 'Call Notes', 'Last Contacted', 'Next Follow-up', 'Contact history']) {
+    const th = element('th', label);
+    th.scope = 'col';
+    head.append(th);
+  }
+  const body = table.createTBody();
+  const message = element('p', '', 'lahore-message');
+  message.setAttribute('role', 'status');
+  const renderRows = () => {
+    body.replaceChildren();
+    const term = query.trim().toLowerCase();
+    const digits = /^[+\d\s()-]+$/.test(term) ? term.replace(/\D/g, '') : '';
+    for (const lead of leads) {
+      if (filter && lead.status !== filter) continue;
+      const matches = [lead.name, lead.website, lead.phone, lead.notes].some(value => String(value ?? '').toLowerCase().includes(term));
+      if (!matches && !(digits && String(lead.phone ?? '').replace(/\D/g, '').includes(digits))) continue;
+      const row = body.insertRow();
+      row.insertCell().textContent = lead.name;
+      row.insertCell().append(sourceLink(lead.website, 'Open website') || 'No website verified');
+      const phone = String(lead.phone ?? '').trim();
+      const number = phone.replace(/[^+\d]/g, '');
+      const phoneLink = element('a', phone);
+      phoneLink.href = 'tel:' + number;
+      row.insertCell().append(/^\+?\d+$/.test(number) ? phoneLink : phone || '—');
+      const status = lahoreSelect(lead.status, data.lahore_statuses);
+      status.setAttribute('aria-label', 'Status for ' + lead.name);
+      status.onchange = () => saveLahore(lead, {field:'status', value:status.value}, row, message)
+        .finally(() => { if (status.isConnected) status.value = lead.status; });
+      row.insertCell().append(status);
+      const note = button(lead.notes || 'Add notes', () => showLahoreEditor(lead, 'notes'), 'link lahore-note');
+      note.setAttribute('aria-label', 'Edit call notes for ' + lead.name);
+      row.insertCell().append(note);
+      row.insertCell().textContent = lahoreDate(lead.last_contact);
+      const followup = element('input');
+      followup.type = 'datetime-local';
+      followup.value = localDateInput(lead.followup);
+      followup.setAttribute('aria-label', 'Next follow-up for ' + lead.name);
+      const saveFollowup = () => saveLahore(lead, {
+        field:'followup', value:followup.value ? new Date(followup.value).toISOString() : null
+      }, row, message);
+      row.insertCell().append(followup, button('Save', saveFollowup, 'plain'));
+      row.insertCell().append(button('Log contact', () => showLahoreEditor(lead, 'contact'), 'plain'),
+        button('History (' + lead.history.length + ')', () => showLahoreEditor(lead, 'history'), 'link'));
+    }
+    if (!body.rows.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = 8;
+      cell.textContent = 'No leads match your search and status filter.';
+    }
+  };
+  for (const status of ['', ...data.lahore_statuses]) {
+    const count = status ? leads.filter(lead => lead.status === status).length : leads.length;
+    const chip = button((status || 'All statuses') + ' (' + count + ')', () => {
+      filter = status;
+      for (const item of counts.children) item.setAttribute('aria-pressed', String(item === chip));
+      renderRows();
+    }, 'plain lahore-status');
+    chip.dataset.tone = lahoreTones[data.lahore_statuses.indexOf(status)] || 'slate';
+    chip.setAttribute('aria-pressed', String(status === filter));
+    counts.append(chip);
+  }
+  search.oninput = () => { query = search.value; renderRows(); };
+  toolbar.append(search);
+  wrap.append(table);
+  panel.append(toolbar, counts, message, wrap);
+  renderRows();
+}
+
 function render() {
   panel.setAttribute('aria-busy','false');
   document.querySelector('#new-lead').disabled = Boolean(loadFailure);
@@ -126,19 +313,7 @@ function render() {
   document.querySelector('#metrics').hidden = lahore;
   document.querySelector('#new-lead').hidden = lahore;
   if (lahore) {
-    const wrap = element('div', undefined, 'scroll');
-    const table = element('table');
-    const head = table.createTHead().insertRow();
-    for (const label of ['Shop name', 'Website', 'Phone number']) head.append(element('th', label));
-    const body = table.createTBody();
-    for (const [name, website, phone] of data.lahore_barbers || []) {
-      const row = body.insertRow();
-      row.insertCell().textContent = name;
-      row.insertCell().append(sourceLink(website, 'Open website') || 'No website verified');
-      row.insertCell().textContent = phone;
-    }
-    wrap.append(table);
-    panel.append(wrap);
+    renderLahore();
     return;
   }
   if (view === 'overview') {

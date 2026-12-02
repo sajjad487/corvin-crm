@@ -5,7 +5,7 @@ import json
 import os
 import re
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from email import policy
 from email.headerregistry import Address
 from email.message import EmailMessage
@@ -22,6 +22,11 @@ MAILBOX = "sajjad@corvinweb.com"
 DB = Path(os.environ.get("CRM_DATABASE", ROOT / "crm.sqlite3"))
 STATUSES = ("Not contacted", "Approved", "Sent", "Replied", "Bounced", "Opted out", "Closed — no response")
 STOP = STATUSES[3:]
+LAHORE_STATUSES = (
+    "Not contacted", "Called — No answer", "Called — Answered", "Interested",
+    "Not interested", "Call back requested", "Follow-up required",
+    "Meeting scheduled", "Proposal sent", "Client acquired", "Wrong number",
+)
 
 
 def now():
@@ -97,6 +102,14 @@ def initialize():
         db.execute(f"""CREATE TABLE IF NOT EXISTS activity(id {identity}, lead TEXT, at TEXT NOT NULL,
             kind TEXT NOT NULL, detail TEXT NOT NULL, message_id TEXT UNIQUE)""")
         db.execute("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        db.execute("""CREATE TABLE IF NOT EXISTS lahore_outreach(
+            lead TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'Not contacted',
+            notes TEXT NOT NULL DEFAULT '', last_contact TEXT, followup TEXT
+        )""")
+        db.execute(f"""CREATE TABLE IF NOT EXISTS lahore_contacts(
+            id {identity}, lead TEXT NOT NULL REFERENCES lahore_outreach(lead),
+            attempt TEXT NOT NULL UNIQUE, at TEXT NOT NULL, status TEXT NOT NULL, notes TEXT NOT NULL
+        )""")
         if not hosted and "draft_override" not in {row["name"] for row in db.execute("PRAGMA table_info(leads)")}:
             db.execute("ALTER TABLE leads ADD COLUMN draft_override TEXT")
         if not hosted and not db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone():
@@ -464,6 +477,79 @@ def change_lead(data):
         log(db, row["id"], action.capitalize(), detail)
 
 
+def lahore_sources():
+    leads = {}
+    for entry in json.loads((ROOT / "lahore-barbers.json").read_text(encoding="utf-8-sig")):
+        name, website, phone = entry
+        lead_id = hashlib.sha256(json.dumps(entry).encode()).hexdigest()
+        leads[lead_id] = {"id": lead_id, "name": name, "website": website, "phone": phone}
+    return leads
+
+
+def lahore_state(db):
+    leads = lahore_sources()
+    for lead in leads.values():
+        lead.update(status=LAHORE_STATUSES[0], notes="", last_contact=None, followup=None, history=[])
+    for row in db.execute("""SELECT outreach.*, contact.at, contact.status AS contact_status,
+            contact.notes AS contact_notes
+        FROM lahore_outreach AS outreach
+        LEFT JOIN lahore_contacts AS contact ON contact.lead = outreach.lead
+        ORDER BY contact.at DESC, contact.id DESC"""):
+        lead = leads.get(row["lead"])
+        if lead is None:
+            continue
+        lead.update({key: row[key] for key in ("status", "notes", "last_contact", "followup")})
+        if row["at"] is not None:
+            lead["history"].append({"at": row["at"], "status": row["contact_status"], "notes": row["contact_notes"]})
+    return list(leads.values())
+
+
+def change_lahore(data):
+    if not isinstance(data, dict):
+        raise ValueError("Send a JSON object.")
+    lead_id = data.get("id")
+    if not isinstance(lead_id, str) or lead_id not in lahore_sources():
+        raise ValueError("Lahore lead not found.")
+    field = data.get("field")
+    value = data.get("value")
+    if field == "status" and value in LAHORE_STATUSES:
+        update = "UPDATE lahore_outreach SET status=? WHERE lead=?"
+    elif field == "notes" and isinstance(value, str) and len(value) <= 2000:
+        update = "UPDATE lahore_outreach SET notes=? WHERE lead=?"
+    elif field == "followup":
+        if value is not None:
+            try:
+                followup = datetime.fromisoformat(value)
+                if followup.tzinfo is None:
+                    raise ValueError
+                value = followup.astimezone(timezone.utc).isoformat()
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError("Enter a valid follow-up date and time.") from None
+        update = "UPDATE lahore_outreach SET followup=? WHERE lead=?"
+    elif field == "contact":
+        attempt = data.get("attempt")
+        if (not isinstance(attempt, str) or not re.fullmatch(r"[a-f0-9-]{36}", attempt)
+                or data.get("status") not in LAHORE_STATUSES[1:]
+                or not isinstance(data.get("notes"), str) or len(data["notes"]) > 2000):
+            raise ValueError("Choose a contact outcome and enter up to 2,000 characters.")
+    else:
+        raise ValueError("Enter a valid outreach value.")
+    with database() as db:
+        lock_writes(db)
+        db.execute("INSERT INTO lahore_outreach(lead) VALUES (?) ON CONFLICT(lead) DO NOTHING", (lead_id,))
+        if field != "contact":
+            db.execute(update, (value, lead_id))
+            return "Saved."
+        at = datetime.now(timezone.utc).isoformat()
+        inserted = db.execute("""INSERT INTO lahore_contacts(lead,attempt,at,status,notes)
+            VALUES (?,?,?,?,?) ON CONFLICT(attempt) DO NOTHING""",
+            (lead_id, attempt, at, data["status"], data["notes"]))
+        if inserted.rowcount:
+            db.execute("UPDATE lahore_outreach SET status=?,notes=?,last_contact=? WHERE lead=?",
+                       (data["status"], data["notes"], at, lead_id))
+    return "Contact logged."
+
+
 def get_state():
     with database() as db:
         leads = [dict(x) for x in db.execute("SELECT * FROM leads ORDER BY id")]
@@ -474,13 +560,16 @@ def get_state():
             del row["draft_override"]
         activity = [dict(x) for x in db.execute("SELECT * FROM activity ORDER BY id DESC")]
         settings = {row["key"]: row["value"] for row in db.execute("SELECT key,value FROM settings")}
-    return {"leads": leads, "lahore_barbers": json.loads((ROOT / "lahore-barbers.json").read_text()), "activity": activity, "sheets": settings.get("sheets_sync"),
+        lahore = lahore_state(db)
+    return {"leads": leads, "lahore_barbers": lahore, "lahore_statuses": LAHORE_STATUSES, "activity": activity, "sheets": settings.get("sheets_sync"),
             "inbox": settings.get("mail_sync"), "today": now().date().isoformat(),
             "sheets_configured": bool(all(sheets_federation_config()) or os.getenv("CRM_GOOGLE_SERVICE_ACCOUNT_JSON") or not os.getenv("VERCEL")),
             "sheet_url": f"https://docs.google.com/spreadsheets/d/{SHEET}/edit"}
 
 
 def run_action(action, data, oidc_token=None):
+    if action == "lahore":
+        return change_lahore(data)
     if action == "lead":
         return change_lead(data) or "Saved."
     if action == "new":
@@ -527,7 +616,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid request length.")
             data = json.loads(self.rfile.read(size))
             action = self.path.removeprefix("/api/")
-            if action not in ("lead", "new", "sheets", "inbox"):
+            if action not in ("lead", "new", "sheets", "inbox", "lahore"):
                 return self.respond(404, {"error":"Not found."})
             result = run_action(action, data)
             self.respond(200, {"message":result})
