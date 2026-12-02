@@ -136,35 +136,35 @@ function localDateInput(value) {
 }
 
 const lahoreEmailIdeas = new Map([
-  ['Trimmers Salon', 'Aap ki website ke liye ek chhota sa khayal hai. Log aap ki khidmaat dekh kar asaani se baal tarashwane ka waqt le sakein.'],
-  ['Hair Sense Lahore', 'Aap ki website par baalon ki dekh bhaal ke mukhtalif tareeqay samjhaye ja sakte hain, taake naye log asaani se apni zaroorat bata sakein.'],
-  ['The Barber & Co', 'Kaisa rahe agar log aap ki website par baalon ke mukhtalif andaaz dekh kar wahin se apna waqt tay kar sakein?'],
-  ['Be Unique Men Salon', 'Aap ki website par baalon ke chand andaazon ki tasveerein ho sakti hain, taake log apni pasand aap ko dikha sakein.'],
-  ['HAZA Salon', 'Aap ki website par khidmaat, pata aur rabtay ka number ek hi jagah hon to logon ko aap tak pohanchne mein asaani ho.'],
-  ['R.B Makeover Man’s Salon', 'Aap ki website par pehle aur baad ki tasveerein dekh kar log andaza laga sakein ke naya andaaz un par kaisa lagega.'],
-  ['Modish Hair Salon', 'Aap ke pasandeeda andaazon ki chand tasveerein website par hon to naye log unhein dekh kar waqt maang sakein.'],
-  ['Salon X', 'Aap ki website par kaam ki tasveerein numaya hon aur pasand aane par log wahin se aap se rabta kar sakein.'],
-  ['N-Gents', 'Aap ki website par baalon aur daarhi ki khidmaat alag nazar aayein to log rabtay se pehle apni pasand tay kar sakein.'],
-  ['Blazon Men’s Salon', 'Aap ki khidmaat ki ek mukhtasar fehrist website par ho to log apne phone par dekh kar doston ko bhi bhej sakein.'],
-  ['Master Cuts', 'Aap ki website par baalon ki tarash ki chand misaalein hon to log waqt lete hue apni pasand bata sakein.'],
-  ['Nexus Men’s Lounge', 'Aap ki website par pehli baar aane walon ke liye khidmaat, raasta aur waqt lene ka tareeqa ek jagah ho sakta hai.'],
-  ['Razors Edge Hair Saloon', 'Aap ki website par chand namoonay hon to log apni pasand ki tarash ki tasveer seedha aap ko bhej sakein.'],
-  ['Leaf Hair Salon', 'Aap ki website par khidmaat zaroorat ke hisaab se rakhi ja sakti hain, taake log apni pasand ki khidmat ke baare mein asaani se pooch sakein.'],
-  ['Saif Premium Salon', 'Aap ki website par har khidmat mein kya shamil hai, yeh chand alfaaz mein bataya ja sakta hai taake log pehle hi samajh sakein.'],
-  ['UpperCut Saloon', 'Aap ki website par log apni pasand ki tarash chun kar raasta dekh sakein aur khaali waqt ke baare mein pooch sakein.'],
-  ['Sikandar Hair Salon', 'Aap ki website ka ek safha ho jahan khidmaat, auqaat aur rabta ek saath hon, jise log apne doston ko bhej sakein.'],
-  ['Mr Cut Hair Saloon', 'Aap ki website se purane grahak apni mamool ki tarash ke liye dobara asaani se waqt le sakein.'],
-  ['The Guys Place', 'Aap ki website par naye logon ke liye chhoti si rehnumai ho sakti hai ke kaunsi khidmaat milti hain aur aap tak kaise pohanchna hai.'],
-  ['Just A Trim', 'Mera khayal hai ke jis tarah chhoti si tarash jaldi ho jati hai, usi tarah website se us ka waqt lena bhi asaan ho.']
+  ['Trimmers Salon', 'Website par aap ke haircuts aur number ek jagah hon, taake log asaani se waqt le sakein.'],
+  ['Hair Sense Lahore', 'Website par baalon ke treatments ki chhoti si list ho, taake log aane se pehle apni pasand bata sakein.'],
+  ['The Barber & Co', 'Log website par pasand ka haircut dekh kar wahin se booking ke liye message kar sakein.'],
+  ['Be Unique Men Salon', 'Website par aap ke kaam ki tasveerein hon, taake koi haircut pasand aaye to customer aap ko dikha sake.'],
+  ['HAZA Salon', 'Website par aap ka number, pata aur khulne ka time ek jagah ho, taake logon ko dhoondna na pare.'],
+  ['R.B Makeover Man’s Salon', 'Website par haircut se pehle aur baad ki tasveerein hon, taake log aap ka kaam dekh sakein.'],
+  ['Modish Hair Salon', 'Website par aap ke kuch achhe haircuts ki tasveerein hon, saath hi booking ka number bhi ho.'],
+  ['Salon X', 'Website par aap ke kaam ki tasveerein aur ek button ho jis se log seedha aap ko message kar sakein.'],
+  ['N-Gents', 'Website par haircut aur daarhi ki service alag alag dikhe, taake log pehle hi dekh lein ke kya karwana hai.'],
+  ['Blazon Men’s Salon', 'Website par aap ki services ki chhoti si list ho jo log apne doston ko bhi bhej sakein.'],
+  ['Master Cuts', 'Website par kuch haircuts ki tasveerein hon, taake log booking karte waqt apni pasand ka cut bata sakein.'],
+  ['Nexus Men’s Lounge', 'Jo pehli baar aa rahe hon, woh website par aap ka pata aur booking ka number ek hi jagah dekh sakein.'],
+  ['Razors Edge Hair Saloon', 'Log website se pasand ke haircut ki tasveer aap ko bhej sakein, taake samjhana asaan ho.'],
+  ['Leaf Hair Salon', 'Website par baal katwane aur baalon ki dekh bhaal ki services alag hon, taake cheezein asaani se mil jaayein.'],
+  ['Saif Premium Salon', 'Website par har service ke neeche bas itna likha ho ke us mein kya kya milta hai.'],
+  ['UpperCut Saloon', 'Website par aap ki location aur number ho, taake log raasta dekh kar pehle se waqt le sakein.'],
+  ['Sikandar Hair Salon', 'Website par aap ke khulne ka time aur number ho, taake log kisi dost ko bhi asaani se bhej sakein.'],
+  ['Mr Cut Hair Saloon', 'Aap ke regular customers website se apne roz ke haircut ke liye dobara waqt le sakein.'],
+  ['The Guys Place', 'Website par pehli baar aane walon ko pata chal jaaye ke aap ke haan kya karwa sakte hain aur dukaan kahan hai.'],
+  ['Just A Trim', 'Jise bas trim karwani ho, woh website se ek message bhej kar waqt le sake.']
 ]);
 
 function lahoreEmailDraft(name) {
   const idea = lahoreEmailIdeas.get(name) ||
-    'Aap ki website ke liye ek khayal hai jis se log aap ki khidmaat dekh kar asaani se waqt le sakein.';
+    'Website par aap ki services aur booking ka number ek jagah ho, taake log asaani se aap se baat kar sakein.';
   return {
-    subject: name + ' ke liye ek chhota sa khayal',
-    body: 'Assalam-o-alaikum ' + name + ' walon,\n\nMain Corvin Web se Ali Hamza hoon. ' + idea +
-      '\n\nAgar aap dilchaspi rakhte hain, to main aap ko muft demo bhej sakta hoon taake aap dekh sakein ke yeh kaisi lagegi.' +
+    subject: name + ' ki website ke liye ek idea',
+    body: 'Assalam-o-alaikum ' + name + ' ki team,\n\nMain Corvin Web se Ali Hamza hoon. Aap ke salon ki website ke liye ek idea hai. ' + idea +
+      '\n\nAgar aap dekhna chahein, main aap ke salon ki website ka free demo bhej sakta hoon, taake aap dekh sakein ke aap ki website kaisi lagegi.' +
       '\n\nShukriya,\nAli Hamza\nhttps://www.corvinweb.com/'
   };
 }
