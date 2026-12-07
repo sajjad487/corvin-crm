@@ -432,7 +432,7 @@ function render() {
   const toolbar = element('div',undefined,'toolbar');
   const search = element('input');
   search.type = 'search';
-  search.placeholder = 'Search shop, contact or email';
+  search.placeholder = 'Search shop, website, contact or email';
   search.setAttribute('aria-label','Search leads');
   search.value = query;
   search.oninput = () => {query = search.value; drawRows();};
@@ -469,7 +469,7 @@ function render() {
   const table = element('table');
   const head = table.createTHead().insertRow();
   const columns = sentView ? ['Business','Email','Status','Outreach','Follow-up','Message'] :
-    ['Business','Email','Research','Outreach','Follow-up','Draft','Approval'];
+    ['Business','Website','Email','Research','Outreach','Follow-up','Draft','Approval'];
   for (const label of columns) head.append(element('th',label));
   const body = table.createTBody();
   wrap.append(table);
@@ -479,7 +479,7 @@ function render() {
       const row = x.source;
       return (!filter || filter === x.status) && (view !== 'drafts' || (row[17] && x.status === 'Not contacted')) &&
         (view !== 'followups' || (x.last_contact || sentByLead.has(x.id))) &&
-        [row[1],row[5],row[7]].some(v => v.toLowerCase().includes(query.trim().toLowerCase()));
+        [row[1],row[3],row[4],row[5],row[7]].some(v => String(v ?? '').toLowerCase().includes(query.trim().toLowerCase()));
     });
     if (view === 'followups') leads.sort((a,b) => (a.followup || '9999').localeCompare(b.followup || '9999') || b.last_contact.localeCompare(a.last_contact));
     body.replaceChildren(...leads.map(x => {
@@ -488,6 +488,19 @@ function render() {
       shop.append(button(x.source[1],() => showLead(x.id),'link'),element('div',x.source[2],'muted'));
       const stage = element('td');
       stage.append(element('span',x.status,'tag'));
+      if (!sentView && ['Not contacted','Approved'].includes(x.status) && !x.last_contact) {
+        const contacted = button('Mark contacted', async event => {
+          if (!window.confirm('Record an email you have already sent to ' + x.source[1] + '? This will not send an email.')) return;
+          const trigger = event.currentTarget;
+          trigger.disabled = true;
+          try {
+            await post('lead', {id:x.id,action:'initial',detail:'Initial outreach email manually confirmed as sent outside the CRM.'});
+          } finally { trigger.disabled = false; }
+        }, 'plain');
+        const controls = element('div',undefined,'actions');
+        controls.append(contacted);
+        stage.append(controls);
+      }
       const followup = element('td',x.followup && x.followup <= data.today ? 'Due · ' + x.followup : x.followup || '—');
       const address = element('td',x.source[7] || '—');
       if (sentView) {
@@ -510,7 +523,13 @@ function render() {
       const approval = element('td', undefined, 'draft-action');
       approval.append(canApproveDraft(x) && x.status === 'Not contacted' ? approveDraftButton(x) :
         x.status === 'Approved' ? 'Approved' : '—');
-      row.append(shop,address,research,stage,followup,draft,approval);
+      const website = element('td');
+      const official = sourceLink(x.source[3], 'Open website');
+      const booking = sourceLink(x.source[4], 'Booking page');
+      if (official) website.append(official);
+      else if (booking) website.append(booking);
+      else website.append(element('span','No verified link','muted'));
+      row.append(shop,website,address,research,stage,followup,draft,approval);
       return row;
     }));
     if (!leads.length) {
