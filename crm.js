@@ -1,7 +1,7 @@
 const panel = document.querySelector('#panel');
 const dialog = document.querySelector('#detail');
 const statusOptions = ['Not contacted','Approved','Replied','Bounced','Opted out','Closed — no response'];
-let data, view = 'overview', query = '', filter = '', selected;
+let data, view = 'overview', query = '', filter = '', emailFilter = '', selected;
 
 const element = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -445,7 +445,18 @@ function render() {
   }
   select.value = filter;
   select.onchange = () => {filter = select.value; drawRows();};
-  toolbar.append(search,select);
+  const emailSelect = element('select');
+  emailSelect.setAttribute('aria-label','Filter by email availability');
+  for (const [value,label] of [['','All emails'],['has-email','Has email address'],['no-email','No email address']]) {
+    const option = element('option',label);
+    option.value = value;
+    emailSelect.append(option);
+  }
+  emailSelect.value = emailFilter;
+  emailSelect.onchange = () => {emailFilter = emailSelect.value; drawRows();};
+  const resultCount = element('div',undefined,'muted');
+  resultCount.setAttribute('role','status');
+  toolbar.append(search,select,emailSelect,resultCount);
   const sentView = view === 'followups';
   const sentByLead = new Map();
   if (sentView) {
@@ -477,10 +488,14 @@ function render() {
   function drawRows() {
     const leads = data.leads.filter(x => {
       const row = x.source;
-      return (!filter || filter === x.status) && (view !== 'drafts' || (row[17] && x.status === 'Not contacted')) &&
+      const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(row[7] ?? '').trim());
+      return (!filter || filter === x.status) &&
+        (!emailFilter || (emailFilter === 'has-email' ? hasEmail : !hasEmail)) &&
+        (view !== 'drafts' || (row[17] && x.status === 'Not contacted')) &&
         (view !== 'followups' || (x.last_contact || sentByLead.has(x.id))) &&
         [row[1],row[3],row[4],row[5],row[7]].some(v => String(v ?? '').toLowerCase().includes(query.trim().toLowerCase()));
     });
+    resultCount.textContent = leads.length + ' matching ' + (leads.length === 1 ? 'lead' : 'leads');
     if (view === 'followups') leads.sort((a,b) => (a.followup || '9999').localeCompare(b.followup || '9999') || b.last_contact.localeCompare(a.last_contact));
     body.replaceChildren(...leads.map(x => {
       const row = element('tr');
@@ -708,7 +723,7 @@ for (const toggle of menuToggles) {
 }
 document.querySelectorAll('nav [data-view]').forEach(node => node.onclick = () => {
   view = node.dataset.view;
-  query = filter = '';
+  query = filter = emailFilter = '';
   document.querySelectorAll('nav [data-view]').forEach(button => button.setAttribute('aria-pressed',String(button===node)));
   if (['houston-barbers', 'lahore-barbers'].includes(view)) {
     for (const toggle of menuToggles) setMenuExpanded(toggle, true);
